@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Cosecha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<section id="auth">
+  <form id="authForm" class="card auth-card">
+    <div class="logo big">🌾 <span>Mi Cosecha</span></div>
+    <p class="verse">“Los planes bien pensados llevan a la abundancia.” <small>Proverbios 21:5</small></p>
+    <label>Correo electrónico<input type="email" id="email" required autocomplete="email"></label>
+    <label>Contraseña<input type="password" id="pass" required minlength="6" autocomplete="current-password"></label>
+    <p id="authMsg" class="msg"></p>
+    <button class="btn" id="btnLogin" type="submit">Entrar</button>
+    <button class="btn alt" id="btnReg" type="button">Crear cuenta</button>
+    <a href="#" id="btnReset">Olvidé mi contraseña</a>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <aside>
+    <div class="logo">🌾 <span>Mi Cosecha</span></div>
+    <nav id="nav">
+      <a href="#inicio">Inicio</a>
+      <a href="#movimientos">Movimientos</a>
+      <a href="#presupuestos">Presupuestos</a>
+      <a href="#deudas">Deudas</a>
+      <a href="#metas">Ahorros y metas</a>
+    </nav>
+    <p class="verse side">“El que es fiel en lo poco, también en lo mucho es fiel.” <small>Lucas 16:10</small></p>
+    <button class="btn alt small" id="btnOut">Salir</button>
+  </aside>
+  <main>
+    <header><h1 id="saludo"></h1><span id="fecha"></span></header>
+    <div id="view"></div>
+  </main>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
