@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Cosecha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bosque:#172B25;--verde:#527C68;--salvia:#DCE9DF;--marfil:#F5F3EC;--arena:#C8A66A;--terra:#B9694D;--tierra:#735B42;--tarjeta:#FFFDF8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,sans-serif;background:var(--marfil);color:var(--bosque);
+ background-image:repeating-linear-gradient(45deg,transparent 0 22px,rgba(200,166,106,.07) 22px 23px),repeating-linear-gradient(-45deg,transparent 0 22px,rgba(200,166,106,.07) 22px 23px)}
+h1,h2,h3,.logo,.big-num{font-family:Fraunces,serif}
+[hidden]{display:none!important}
+#app{display:flex;min-height:100vh}
+aside{width:230px;background:var(--bosque);color:var(--marfil);padding:24px 18px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.logo{font-size:1.5rem;font-weight:700;color:var(--arena)}
+.logo.big{text-align:center;font-size:2rem}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{color:var(--marfil);text-decoration:none;padding:10px 14px;border-radius:12px}
+nav a.on,nav a:hover{background:rgba(220,233,223,.15);color:var(--arena)}
+.verse{font-family:Fraunces,serif;font-style:italic;color:var(--tierra);text-align:center}
+.verse small{display:block;font-style:normal;font-family:Nunito}
+.verse.side{margin-top:auto;color:var(--arena);font-size:.9rem}
+main{flex:1;padding:28px;max-width:1100px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+h1{margin:0;font-size:1.9rem}
+#fecha{color:var(--tierra)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:16px}
+.card{background:var(--tarjeta);border-radius:20px;padding:20px;box-shadow:0 4px 18px rgba(23,43,37,.08);border:1px solid rgba(200,166,106,.25)}
+.card h3{margin:0 0 8px;font-size:1.05rem;color:var(--tierra)}
+.big-num{font-size:1.9rem;font-weight:700}
+.pos{color:var(--verde)}.neg{color:var(--terra)}
+.btn{background:var(--verde);color:#fff;border:0;border-radius:12px;padding:11px 18px;font:700 1rem Nunito;cursor:pointer}
+.btn:hover{background:var(--bosque)}
+.btn.alt{background:transparent;color:var(--verde);border:2px solid var(--verde)}
+.btn.alt:hover{background:var(--salvia);color:var(--bosque)}
+.btn.small{padding:6px 12px;font-size:.85rem}
+.btn.danger{background:var(--terra)}
+.bar{height:12px;border-radius:8px;background:var(--salvia);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--verde);border-radius:8px}
+.bar i.over{background:var(--terra)}
+.bar i.mid{background:var(--arena)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(115,91,66,.25)}
+.row:last-child{border:0}
+.muted{color:var(--tierra);font-size:.88rem}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.toolbar h2{margin:0}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;margin-bottom:12px}
+input,select{padding:11px;border-radius:12px;border:1.5px solid #cfc6b0;background:#fff;font:1rem Nunito;color:var(--bosque)}
+input:focus,select:focus{outline:3px solid var(--salvia);border-color:var(--verde)}
+dialog{border:0;border-radius:22px;padding:24px;width:min(420px,92vw);background:var(--tarjeta);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(23,43,37,.55)}
+dialog h3{font-family:Fraunces;margin-top:0}
+.acts{display:flex;gap:8px;justify-content:flex-end}
+#auth{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bosque)}
+.auth-card{width:min(400px,100%)}
+.auth-card .btn{width:100%;margin-bottom:8px}
+.auth-card a{display:block;text-align:center;color:var(--verde)}
+.msg{color:var(--terra);min-height:1.2em;margin:0 0 8px}
+.donut{width:150px;height:150px;border-radius:50%;margin:auto;position:relative}
+.donut::after{content:"";position:absolute;inset:32px;background:var(--tarjeta);border-radius:50%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:.85rem}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.meta{display:flex;gap:16px;align-items:center}
+.meta svg{flex:none;width:70px}
+.tag{font-size:.75rem;padding:2px 9px;border-radius:20px;background:var(--salvia)}
+.verse-card{background:var(--terra);color:#fff}
+.verse-card .verse{color:#fff}
+@media(max-width:760px){
+ #app{flex-direction:column}
+ aside{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}
+ nav{flex-direction:row;overflow-x:auto;width:100%;order:3}
+ nav a{white-space:nowrap}
+ .verse.side{display:none}
+ main{padding:16px}
+}
+.aviso{background:var(--terra);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600}
+
+.tejido{width:28px;flex:none;background:#F0E9D8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2l12 12-12 12L2 14z' fill='none' stroke='%23B9694D' stroke-width='2'/%3E%3Cpath d='M14 8l6 6-6 6-6-6z' fill='%23C8A66A'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23172B25'/%3E%3C/svg%3E") repeat-y center top;border-right:2px solid rgba(115,91,66,.2)}
+main{background:radial-gradient(circle at 90% 0,rgba(220,233,223,.7),transparent 45%)}
+aside .logo{display:flex;align-items:center;gap:8px}
+.lg svg{width:20px;height:40px;display:block}
+.rel{position:relative;overflow:hidden}
+.deco{position:absolute;right:14px;bottom:4px;width:44px;opacity:.4;pointer-events:none}
+.deco.b{right:58px;width:34px;transform:scaleX(-1);opacity:.22}
+.deco svg{width:100%;display:block}
+.card{transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(23,43,37,.14)}
+.card h3{font-family:Fraunces,serif}
+nav a{border-left:3px solid transparent}
+nav a.on{border-left-color:var(--arena)}
+.parcela{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}
+.parcela i{height:36px;border-radius:5px 5px 14px 14px;background:var(--salvia);box-shadow:inset 0 -6px 0 rgba(115,91,66,.18)}
+.semillas{display:flex;gap:6px;margin:10px 0}
+.semillas i{width:14px;height:22px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:var(--salvia);transform:rotate(18deg);transition:background .3s}
+.semillas i.on{background:var(--arena);box-shadow:inset -2px -3px 0 rgba(115,91,66,.35)}
+header h1::after{content:"";display:block;width:70px;height:3px;margin-top:6px;border-radius:3px;background:linear-gradient(90deg,var(--arena),var(--terra))}
+@media(max-width:760px){.tejido{width:100%;height:14px;background-size:14px 14px;background-repeat:repeat-x}}
+
+</style>
+</head>
+<body>
+<section id="auth">
+  <form id="authForm" class="card auth-card">
+    <div class="logo big">🌾 <span>Mi Cosecha</span></div>
+    <p class="verse">“Los planes bien pensados llevan a la abundancia.” <small>Proverbios 21:5</small></p>
+    <label>Correo electrónico<input type="email" id="email" required autocomplete="email"></label>
+    <label>Contraseña<input type="password" id="pass" required minlength="6" autocomplete="current-password"></label>
+    <p id="authMsg" class="msg"></p>
+    <button class="btn" id="btnLogin" type="submit">Entrar</button>
+    <button class="btn alt" id="btnReg" type="button">Crear cuenta</button>
+    <a href="#" id="btnReset">Olvidé mi contraseña</a>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <aside>
+    <div class="logo">🌾 <span>Mi Cosecha</span></div>
+    <nav id="nav">
+      <a href="#inicio">Inicio</a>
+      <a href="#movimientos">Movimientos</a>
+      <a href="#presupuestos">Presupuestos</a>
+      <a href="#deudas">Deudas</a>
+      <a href="#metas">Ahorros y metas</a>
+    </nav>
+    <p class="verse side">“El que es fiel en lo poco, también en lo mucho es fiel.” <small>Lucas 16:10</small></p>
+    <button class="btn alt small" id="btnOut">Salir</button>
+  </aside>
+  <div class="tejido"></div>
+  <main>
+    <header><h1 id="saludo"></h1><span id="fecha"></span></header>
+    <div id="view"></div>
+  </main>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<script>document.getElementById("authForm").addEventListener("submit",e=>e.preventDefault());setTimeout(()=>{if(!window.__mc)document.getElementById("authMsg").textContent="La app no cargó. Revisa la consola (F12) o tu conexión."},3000)</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,addDoc,deleteDoc,doc,updateDoc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{firebaseConfig}from"./firebase-config.js";
+window.__mc=1;
+
+if(firebaseConfig.apiKey==="PEGA_AQUI")document.addEventListener("DOMContentLoaded",()=>msg("Falta pegar tu firebaseConfig en firebase-config.js"));
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s);
+const S={movimientos:[],presupuestos:[],deudas:[],metas:[]};
+let user=null,unsubs=[];
+const L=n=>"L "+(+n||0).toLocaleString("es-HN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CAT_G=["Hogar","Alimentos","Transporte","Diezmos y ofrendas","Compras","Suscripciones","Salud","Educación","Otros"];
+const CAT_I=["Salario","Negocio","Regalo","Otros"];
+const COLORS=["#527C68","#C8A66A","#B9694D","#735B42","#172B25","#8fae9a","#d9b98a","#a38a6c","#6b8f7d"];
+const mesActual=f=>f.slice(0,7)===new Date().toISOString().slice(0,7);
+const hoy=()=>new Date().toISOString().slice(0,10);
+
+/* ---------- Autenticación ---------- */
+const msg=t=>$("#authMsg").textContent=t;
+const errs={"auth/invalid-credential":"Correo o contraseña incorrectos.","auth/email-already-in-use":"Ese correo ya tiene cuenta.","auth/weak-password":"Usa al menos 6 caracteres.","auth/invalid-email":"Correo no válido.","auth/missing-password":"Escribe tu contraseña."};
+const aviso=t=>{let b=$("#aviso");if(!b){b=document.createElement("p");b.id="aviso";b.className="aviso";$("main").prepend(b)}b.textContent=t};
+const fail=e=>msg(errs[e.code]||"Error: "+e.code);
+$("#authForm").onsubmit=e=>{e.preventDefault();signInWithEmailAndPassword(auth,$("#email").value,$("#pass").value).catch(fail)};
+$("#btnReg").onclick=()=>{if(!$("#email").value||!$("#pass").value)return msg("Completa correo y contraseña.");createUserWithEmailAndPassword(auth,$("#email").value,$("#pass").value).catch(fail)};
+$("#btnReset").onclick=e=>{e.preventDefault();if(!$("#email").value)return msg("Escribe tu correo primero.");sendPasswordResetEmail(auth,$("#email").value).then(()=>msg("Te enviamos un correo para restablecerla.")).catch(fail)};
+$("#btnOut").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];user=u;
+  $("#auth").hidden=!!u;$("#app").hidden=!u;
+  if(!u)return;
+  $("#saludo").textContent="¡Hola, "+u.email.split("@")[0]+"!";
+  $("#fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  document.querySelector("aside .logo").innerHTML=`<span class="lg">${espiga(100)}</span><span>Mi Cosecha</span>`;
+  render();
+  Object.keys(S).forEach(k=>{
+    const q=query(collection(db,"users",u.uid,k),orderBy("creado","desc"));
+    unsubs.push(onSnapshot(q,s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{console.error(k,e);aviso(e.code=="permission-denied"?"Firestore rechazó el acceso: publica las reglas del README en Firebase → Firestore → Reglas.":"No se pudo leer «"+k+"»: "+e.code)}));
+  });
+});
+
+/* ---------- Utilidades de datos ---------- */
+const add=(k,d)=>addDoc(collection(db,"users",user.uid,k),{...d,creado:Date.now()});
+const upd=(k,id,d)=>updateDoc(doc(db,"users",user.uid,k,id),d);
+const del=(k,id)=>confirm("¿Eliminar este registro?")&&deleteDoc(doc(db,"users",user.uid,k,id));
+
+function form(titulo,campos,ok){
+  const f=$("#dlgForm");
+  f.innerHTML=`<h3>${titulo}</h3>`+campos.map(c=>`<label>${c.l}`+(c.opts?`<select name="${c.n}">${c.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`:`<input name="${c.n}" type="${c.t||"text"}" ${c.t=="number"?'step="0.01" min="0"':""} value="${esc(c.v??"")}" ${c.req===false?"":"required"}>`)+`</label>`).join("")+
+  `<div class="acts"><button class="btn alt" value="x" formnovalidate>Cancelar</button><button class="btn" value="ok">Guardar</button></div>`;
+  $("#dlg").showModal();
+  f.onsubmit=e=>{if(e.submitter?.value!=="ok")return;const d=Object.fromEntries(new FormData(f));campos.forEach(c=>{if(c.t=="number")d[c.n]=+d[c.n]||0});ok(d)};
+}
+
+/* ---------- Ilustración: espiga de trigo (10 pares de granos = 100 %) ---------- */
+function espiga(p){
+  p=Math.max(0,Math.min(100,p));
+  let g="";
+  for(let i=0;i<10;i++){
+    const f=Math.max(0,Math.min(1,p/10-i)),y=112-i*10,c=f>0?"#C8A66A":"#DCE9DF",o=f>0?.45+.55*f:1;
+    g+=`<ellipse cx="22" cy="${y}" rx="9" ry="4" transform="rotate(-35 22 ${y})" fill="${c}" opacity="${o}"/><ellipse cx="38" cy="${y}" rx="9" ry="4" transform="rotate(35 38 ${y})" fill="${c}" opacity="${o}"/>`;
+  }
+  g+=`<ellipse cx="30" cy="8" rx="4" ry="8" fill="${p>=100?"#C8A66A":"#DCE9DF"}"/>`;
+  return`<svg viewBox="0 0 60 130" role="img" aria-label="${Math.round(p)} por ciento"><path d="M30 128V14" stroke="#527C68" stroke-width="3" stroke-linecap="round"/>${g}</svg>`;
+}
+const barra=(p,cls="")=>`<div class="bar" role="progressbar" aria-valuenow="${Math.round(p)}"><i class="${cls}" style="width:${Math.min(100,p)}%"></i></div>`;
+
+/* ---------- Vistas ---------- */
+const VERSOS=[["Los planes bien pensados llevan a la abundancia.","Proverbios 21:5"],["El que es fiel en lo poco, también en lo mucho es fiel.","Lucas 16:10"],["Honra al Señor con tus bienes y con las primicias de tus cosechas.","Proverbios 3:9-10"],["Siembra tu semilla en la mañana, y no dejes reposar tus manos por la tarde.","Eclesiastés 11:6"]];
+const verso=()=>{const v=VERSOS[Math.floor(Date.now()/864e5)%4];return`<p class="verse">“${v[0]}”<small>${v[1]}</small></p>`};
+const parcela=p=>{const c=p>100?"#B9694D":p>80?"#C8A66A":"#527C68";return`<div class="parcela" aria-hidden="true">`+Array.from({length:10},(_,i)=>{const f=Math.max(0,Math.min(1,p/10-i));return`<i style="${f>0?`background:${c};opacity:${.45+.55*f}`:""}"></i>`}).join("")+`</div>`};
+const semillas=p=>`<div class="semillas" aria-hidden="true">`+Array.from({length:10},(_,i)=>`<i class="${p>=(i+1)*10-5?"on":""}"></i>`).join("")+`</div>`;
+const V={
+inicio(){
+  const mm=S.movimientos.filter(m=>mesActual(m.fecha));
+  const ing=mm.filter(m=>m.tipo=="Ingreso").reduce((a,m)=>a+m.monto,0);
+  const gas=mm.filter(m=>m.tipo=="Gasto").reduce((a,m)=>a+m.monto,0);
+  const saldo=S.movimientos.reduce((a,m)=>a+(m.tipo=="Ingreso"?m.monto:-m.monto),0);
+  const deuda=S.deudas.reduce((a,d)=>a+Math.max(0,d.total-d.abonado),0);
+  const porCat={};mm.filter(m=>m.tipo=="Gasto").forEach(m=>porCat[m.categoria]=(porCat[m.categoria]||0)+m.monto);
+  const cats=Object.entries(porCat);let acc=0;
+  const grad=cats.map(([,v],i)=>{const a=acc/gas*100;acc+=v;return`${COLORS[i%9]} ${a}% ${acc/gas*100}%`}).join(",");
+  const prox=S.deudas.filter(d=>d.total>d.abonado&&d.fecha).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,3);
+  const meta=S.metas[0];
+  return`<div class="grid">
+  <div class="card rel"><span class="deco">${espiga(100)}</span><span class="deco b">${espiga(100)}</span><h3>Fondo del hogar</h3><div class="big-num ${saldo<0?"neg":"pos"}">${L(saldo)}</div><span class="muted">Saldo disponible</span></div>
+  <div class="card"><h3>Ingresos del mes</h3><div class="big-num pos">${L(ing)}</div></div>
+  <div class="card"><h3>Gastos del mes</h3><div class="big-num neg">${L(gas)}</div></div>
+  <div class="card"><h3>Deudas pendientes</h3><div class="big-num">${L(deuda)}</div></div></div>
+  <div class="grid">
+  <div class="card"><h3>Distribución de gastos</h3>${gas?`<div class="donut" style="background:conic-gradient(${grad})"></div><div class="legend">${cats.map(([c,v],i)=>`<span><b style="background:${COLORS[i%9]}"></b>${esc(c)} ${Math.round(v/gas*100)}%</span>`).join("")}</div>`:`<p class="muted">Aún no hay gastos este mes.</p>`}</div>
+  <div class="card"><h3>Actividad reciente</h3>${S.movimientos.slice(0,6).map(m=>`<div class="row"><span>${esc(m.descripcion||m.categoria)}<br><small class="muted">${m.fecha} · ${esc(m.categoria)}</small></span><b class="${m.tipo=="Ingreso"?"pos":"neg"}">${m.tipo=="Ingreso"?"+":"−"}${L(m.monto)}</b></div>`).join("")||'<p class="muted">Registra tu primer movimiento.</p>'}</div>
+  <div class="card"><h3>Próximos compromisos</h3>${prox.map(d=>`<div class="row"><span>${esc(d.acreedor)}<br><small class="muted">${d.fecha}</small></span><b>${L(d.total-d.abonado)}</b></div>`).join("")||'<p class="muted">Sin compromisos con fecha.</p>'}</div>
+  <div class="card"><h3>Cosecha y metas</h3>${meta?`<div class="meta">${espiga(meta.ahorrado/meta.objetivo*100)}<div><b>${esc(meta.nombre)}</b><div class="big-num">${Math.round(meta.ahorrado/meta.objetivo*100)}%</div><span class="muted">${L(meta.ahorrado)} de ${L(meta.objetivo)}</span></div></div>`:'<p class="muted">Crea tu primera meta de ahorro.</p>'}</div>
+  <div class="card verse-card"><h3 style="color:#fff">Sabiduría</h3>${verso()}</div></div>`;
+},
+movimientos(){
+  return`<div class="toolbar"><h2>Movimientos</h2><span><button class="btn" data-a="ing">+ Ingreso</button> <button class="btn alt" data-a="gas">− Gasto</button></span></div>
+  <div class="card">${S.movimientos.map(m=>`<div class="row"><span><b>${esc(m.descripcion||"(sin descripción)")}</b><br><small class="muted">${m.fecha} · <span class="tag">${esc(m.categoria)}</span></small></span><span><b class="${m.tipo=="Ingreso"?"pos":"neg"}">${m.tipo=="Ingreso"?"+":"−"}${L(m.monto)}</b> <button class="btn danger small" data-del="movimientos" data-id="${m.id}">✕</button></span></div>`).join("")||'<p class="muted">Sin movimientos todavía.</p>'}</div>`;
+},
+presupuestos(){
+  return`<div class="toolbar"><h2>Presupuestos del mes</h2><button class="btn" data-a="pre">+ Añadir categoría</button></div>
+  <div class="grid">${S.presupuestos.map(p=>{const g=S.movimientos.filter(m=>m.tipo=="Gasto"&&m.categoria==p.categoria&&mesActual(m.fecha)).reduce((a,m)=>a+m.monto,0),pc=p.monto?g/p.monto*100:0;
+  return`<div class="card"><h3>${esc(p.categoria)}</h3>${parcela(pc)}<b>${L(g)}</b> <span class="muted">de ${L(p.monto)} (${Math.round(pc)}%)</span><p class="muted">${g>p.monto?"Te pasaste por "+L(g-p.monto):"Disponible: "+L(p.monto-g)}</p><button class="btn alt small" data-edit="presupuestos" data-id="${p.id}">Editar</button> <button class="btn danger small" data-del="presupuestos" data-id="${p.id}">Quitar</button></div>`}).join("")||'<p class="muted">Define cuánto quieres gastar en cada categoría.</p>'}</div>`;
+},
+deudas(){
+  return`<div class="toolbar"><h2>Deudas y compromisos</h2><button class="btn" data-a="deu">+ Nueva deuda</button></div>
+  <div class="grid">${S.deudas.map(d=>{const pc=d.total?d.abonado/d.total*100:0;
+  return`<div class="card"><h3>${esc(d.acreedor)}</h3>${semillas(pc)}<b>${L(d.abonado)}</b> <span class="muted">de ${L(d.total)} abonado</span><p class="muted">Pendiente: <b>${L(Math.max(0,d.total-d.abonado))}</b><br>Tasa: ${d.tasa||0}% · Pago: ${d.fecha||"sin fecha"}</p><button class="btn small" data-abono="deudas" data-id="${d.id}">Abonar</button> <button class="btn danger small" data-del="deudas" data-id="${d.id}">Quitar</button></div>`}).join("")||'<p class="muted">¡Sin deudas registradas!</p>'}</div>`;
+},
+metas(){
+  return`<div class="toolbar"><h2>Ahorros y metas</h2><button class="btn" data-a="met">+ Nueva meta</button></div>
+  <div class="grid">${S.metas.map(m=>{const pc=m.objetivo?m.ahorrado/m.objetivo*100:0;
+  return`<div class="card"><div class="meta">${espiga(pc)}<div><h3>${esc(m.nombre)}</h3><div class="big-num">${Math.round(pc)}%</div><span class="muted">${L(m.ahorrado)} de ${L(m.objetivo)}</span></div></div><p><button class="btn small" data-abono="metas" data-id="${m.id}">Ahorrar</button> <button class="btn danger small" data-del="metas" data-id="${m.id}">Quitar</button></p></div>`}).join("")||'<p class="muted">Siembra tu primera meta.</p>'}</div>`;
+}};
+
+function render(){
+  const v=(location.hash||"#inicio").slice(1);
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.hash=="#"+v));
+  $("#view").innerHTML=(V[v]||V.inicio)();
+}
+addEventListener("hashchange",render);
+
+/* ---------- Acciones ---------- */
+const mov=tipo=>form(tipo=="Ingreso"?"Nuevo ingreso":"Nuevo gasto",[{n:"categoria",l:"Categoría",opts:tipo=="Ingreso"?CAT_I:[...new Set([...CAT_G,...S.presupuestos.map(p=>p.categoria)])]},{n:"descripcion",l:"Descripción",req:false},{n:"monto",l:"Cantidad (L)",t:"number"}],d=>add("movimientos",{...d,tipo,fecha:hoy()}));
+const presForm=p=>form(p?"Editar presupuesto":"Nueva categoría",[{n:"categoria",l:"Categoría",v:p?.categoria},{n:"monto",l:"Monto mensual (L)",t:"number",v:p?.monto}],d=>p?upd("presupuestos",p.id,d):add("presupuestos",d));
+const A={
+  ing:()=>mov("Ingreso"),gas:()=>mov("Gasto"),pre:()=>presForm(),
+  deu:()=>form("Nueva deuda",[{n:"acreedor",l:"¿A quién le debemos?"},{n:"total",l:"Monto total (L)",t:"number"},{n:"abonado",l:"Ya abonado (L)",t:"number",v:0},{n:"tasa",l:"Tasa de interés (%)",t:"number",v:0,req:false},{n:"fecha",l:"Fecha de pago",t:"date",req:false}],d=>add("deudas",d)),
+  met:()=>form("Nueva meta",[{n:"nombre",l:"Nombre de la meta"},{n:"objetivo",l:"Objetivo (L)",t:"number"},{n:"ahorrado",l:"Ya ahorrado (L)",t:"number",v:0}],d=>add("metas",d))
+};
+$("#view").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const{a,del:k,edit,abono,id}=b.dataset;
+  if(a)A[a]();
+  else if(k)del(k,id);
+  else if(edit)presForm(S.presupuestos.find(p=>p.id==id));
+  else if(abono){const it=S[abono].find(x=>x.id==id),campo=abono=="deudas"?"abonado":"ahorrado";
+    form(abono=="deudas"?"Abonar a "+esc(it.acreedor):"Ahorrar para "+esc(it.nombre),[{n:"m",l:"Cantidad (L)",t:"number"}],d=>upd(abono,id,{[campo]:(it[campo]||0)+d.m}))}
+};
+
+</script>
+<script>if(location.protocol==="file:")document.getElementById("authMsg").textContent="Abre con un servidor (XAMPP: http://localhost/...) o desde GitHub Pages, no con doble clic."</script>
+</body>
+</html>
