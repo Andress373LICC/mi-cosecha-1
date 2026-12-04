@@ -102,20 +102,7 @@ header h1::after{content:"";display:block;width:70px;height:3px;margin-top:6px;b
 </style>
 </head>
 <body>
-<section id="auth">
-  <form id="authForm" class="card auth-card">
-    <div class="logo big">🌾 <span>Mi Cosecha</span></div>
-    <p class="verse">“Los planes bien pensados llevan a la abundancia.” <small>Proverbios 21:5</small></p>
-    <label>Correo electrónico<input type="email" id="email" required autocomplete="email"></label>
-    <label>Contraseña<input type="password" id="pass" required minlength="6" autocomplete="current-password"></label>
-    <p id="authMsg" class="msg"></p>
-    <button class="btn" id="btnLogin" type="submit">Entrar</button>
-    <button class="btn alt" id="btnReg" type="button">Crear cuenta</button>
-    <a href="#" id="btnReset">Olvidé mi contraseña</a>
-  </form>
-</section>
-
-<div id="app" hidden>
+<div id="app">
   <aside>
     <div class="logo">🌾 <span>Mi Cosecha</span></div>
     <nav id="nav">
@@ -126,7 +113,7 @@ header h1::after{content:"";display:block;width:70px;height:3px;margin-top:6px;b
       <a href="#metas">Ahorros y metas</a>
     </nav>
     <p class="verse side">“El que es fiel en lo poco, también en lo mucho es fiel.” <small>Lucas 16:10</small></p>
-    <button class="btn alt small" id="btnOut">Salir</button>
+    <p class="muted" style="color:#DCE9DF;font-size:.78rem;text-align:center">Tus datos se guardan en este navegador.</p>
   </aside>
   <div class="tejido"></div>
   <main>
@@ -135,16 +122,8 @@ header h1::after{content:"";display:block;width:70px;height:3px;margin-top:6px;b
   </main>
 </div>
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
-<script>document.getElementById("authForm").addEventListener("submit",e=>e.preventDefault());setTimeout(()=>{if(!window.__mc)document.getElementById("authMsg").textContent="La app no cargó. Revisa la consola (F12) o tu conexión."},3000)</script>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,deleteDoc,doc,updateDoc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import{firebaseConfig}from"./firebase-config.js";
-window.__mc=1;
-
-if(firebaseConfig.apiKey==="PEGA_AQUI")document.addEventListener("DOMContentLoaded",()=>msg("Falta pegar tu firebaseConfig en firebase-config.js"));
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+<script>
+window.onerror=function(m){document.body.insertAdjacentHTML("afterbegin","<p style=\"background:#B9694D;color:#fff;padding:10px;margin:0\">Error: "+m+"</p>")};
 const $=s=>document.querySelector(s);
 const S={movimientos:[],presupuestos:[],deudas:[],metas:[]};
 let user=null,unsubs=[];
@@ -156,35 +135,13 @@ const COLORS=["#527C68","#C8A66A","#B9694D","#735B42","#172B25","#8fae9a","#d9b9
 const mesActual=f=>f.slice(0,7)===new Date().toISOString().slice(0,7);
 const hoy=()=>new Date().toISOString().slice(0,10);
 
-/* ---------- Autenticación ---------- */
-const msg=t=>$("#authMsg").textContent=t;
-const errs={"auth/invalid-credential":"Correo o contraseña incorrectos.","auth/email-already-in-use":"Ese correo ya tiene cuenta.","auth/weak-password":"Usa al menos 6 caracteres.","auth/invalid-email":"Correo no válido.","auth/missing-password":"Escribe tu contraseña."};
-const aviso=t=>{let b=$("#aviso");if(!b){b=document.createElement("p");b.id="aviso";b.className="aviso";$("main").prepend(b)}b.textContent=t};
-const fail=e=>msg(errs[e.code]||"Error: "+e.code);
-$("#authForm").onsubmit=e=>{e.preventDefault();signInWithEmailAndPassword(auth,$("#email").value,$("#pass").value).catch(fail)};
-$("#btnReg").onclick=()=>{if(!$("#email").value||!$("#pass").value)return msg("Completa correo y contraseña.");createUserWithEmailAndPassword(auth,$("#email").value,$("#pass").value).catch(fail)};
-$("#btnReset").onclick=e=>{e.preventDefault();if(!$("#email").value)return msg("Escribe tu correo primero.");sendPasswordResetEmail(auth,$("#email").value).then(()=>msg("Te enviamos un correo para restablecerla.")).catch(fail)};
-$("#btnOut").onclick=()=>signOut(auth);
-
-onAuthStateChanged(auth,u=>{
-  unsubs.forEach(f=>f());unsubs=[];user=u;
-  $("#auth").hidden=!!u;$("#app").hidden=!u;
-  if(!u)return;
-  $("#saludo").textContent="¡Hola, "+u.email.split("@")[0]+"!";
-  $("#fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  document.querySelector("aside .logo").innerHTML=`<span class="lg">${espiga(100)}</span><span>Mi Cosecha</span>`;
-  render();
-  Object.keys(S).forEach(k=>{
-    const q=query(collection(db,"users",u.uid,k),orderBy("creado","desc"));
-    unsubs.push(onSnapshot(q,s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{console.error(k,e);aviso(e.code=="permission-denied"?"Firestore rechazó el acceso: publica las reglas del README en Firebase → Firestore → Reglas.":"No se pudo leer «"+k+"»: "+e.code)}));
-  });
-});
-
-/* ---------- Utilidades de datos ---------- */
-const add=(k,d)=>addDoc(collection(db,"users",user.uid,k),{...d,creado:Date.now()});
-const upd=(k,id,d)=>updateDoc(doc(db,"users",user.uid,k,id),d);
-const del=(k,id)=>confirm("¿Eliminar este registro?")&&deleteDoc(doc(db,"users",user.uid,k,id));
-
+const KEY="micosecha_v1";
+let S0={};try{S0=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+Object.keys(S).forEach(k=>S[k]=Array.isArray(S0[k])?S0[k]:[]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert("No se pudo guardar en este navegador.")}};
+const add=(k,d)=>{S[k].unshift({...d,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),creado:Date.now()});save();render()};
+const upd=(k,id,d)=>{const i=S[k].findIndex(x=>x.id==id);if(i>-1)Object.assign(S[k][i],d);save();render()};
+const del=(k,id)=>{if(confirm("¿Eliminar este registro?")){S[k]=S[k].filter(x=>x.id!=id);save();render()}};
 function form(titulo,campos,ok){
   const f=$("#dlgForm");
   f.innerHTML=`<h3>${titulo}</h3>`+campos.map(c=>`<label>${c.l}`+(c.opts?`<select name="${c.n}">${c.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`:`<input name="${c.n}" type="${c.t||"text"}" ${c.t=="number"?'step="0.01" min="0"':""} value="${esc(c.v??"")}" ${c.req===false?"":"required"}>`)+`</label>`).join("")+
@@ -280,7 +237,12 @@ $("#view").onclick=e=>{
     form(abono=="deudas"?"Abonar a "+esc(it.acreedor):"Ahorrar para "+esc(it.nombre),[{n:"m",l:"Cantidad (L)",t:"number"}],d=>upd(abono,id,{[campo]:(it[campo]||0)+d.m}))}
 };
 
+
+$("#saludo").textContent="¡Bienvenidos a Mi Cosecha!";
+$("#fecha").textContent=new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.querySelector("aside .logo").innerHTML=`<span class="lg">${espiga(100)}</span><span>Mi Cosecha</span>`;
+render();
+
 </script>
-<script>if(location.protocol==="file:")document.getElementById("authMsg").textContent="Abre con un servidor (XAMPP: http://localhost/...) o desde GitHub Pages, no con doble clic."</script>
 </body>
 </html>
